@@ -1,4 +1,8 @@
-import {UTM_KEYS, localDateKey, nightsBetween, mergeAttribution, reservationUrl} from './booking-core.mjs';
+import {
+  UTM_KEYS, localDateKey, nightsBetween, mergeAttribution, reservationUrl,
+  DEFAULT_GUESTS, MIN_GUESTS, MAX_GUESTS, EXTRA_GUEST_YEN, villaNightLabel, formatYen,
+  readNightRates, blockedNights, nearbyOpenDates, soldOutNotice, rangeBlockedNotice, stayQuote,
+} from './booking-core.mjs';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => Array.from(document.querySelectorAll(selector));
@@ -6,19 +10,13 @@ const today = new Date();
 const todayKey = localDateKey(today);
 let viewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 const firstMonth = viewMonth.getTime();
-const state = {start: '', end: '', cta: 'sticky', selecting: 'start'};
+const state = {start: '', end: '', cta: 'sticky', selecting: 'start', guests: DEFAULT_GUESTS, notice: ''};
 let attribution = {};
 
 // Airhostの日別最低料金 (redirect-tracker経由・24hキャッシュ)。取得失敗時は価格表示なしで通常動作。
 const RATES_URL = 'https://redirect-tracker-eta.vercel.app/api/rates/ao';
-const PRICE_DIVISOR = 10; // 1名あたり = 1棟料金 ÷ 最大10名 (RATESセクションの「1名あたりの料金目安」と同じ換算)
 let perNight = {};
-const perPersonLabel = key => {
-  const total = perNight[key];
-  if (!total) return '';
-  const pp = Math.round(total / PRICE_DIVISOR / 100) * 100; // 100円単位に四捨五入 (RATESセクションの¥9,800〜表記と同じ丸め)
-  return pp >= 10000 ? `¥${String(Math.floor(pp / 1000) / 10).replace(/\.0$/, '')}万〜` : `¥${pp.toLocaleString('ja-JP')}〜`;
-};
+let unavailable = {};
 
 // Same source propagation and 30-day first-party cookie as the original AO site.
 // No production page-view beacon or new advertising pixels are added to this separate design.
@@ -73,11 +71,31 @@ const compactDate = key => { const [, month, date] = key.split('-').map(Number);
 const displayDate = key => `${key.slice(0, 4)}年${shortDate(key)}`;
 const hasRange = () => nightsBetween(state.start, state.end) > 0;
 
+function renderEstimate() {
+  const el = $('#stay-estimate');
+  if (!el) return;
+  const quote = Object.keys(perNight).length ? stayQuote(state.start, state.end, state.guests, perNight) : null;
+  if (!quote) { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  if (quote.partial) {
+    el.textContent = 'この期間は料金を取得できない日があるため、総額は予約画面でご確認ください。';
+    return;
+  }
+  const per = `${quote.guests}名で割った1名あたりの目安は${formatYen(quote.perPerson)}です。`;
+  if (quote.extraPeople > 0) {
+    el.textContent = `${quote.nights}泊・${quote.guests}名の総額目安 ${formatYen(quote.total)}（5名までの一棟料金 ${formatYen(quote.base)}＋6名以降 ${formatYen(EXTRA_GUEST_YEN)}×${quote.extraPeople}名×${quote.nights}泊）。${per}`;
+  } else {
+    el.textContent = `${quote.nights}泊・${quote.guests}名の総額目安 ${formatYen(quote.total)}（5名までの一棟料金）。${per}`;
+  }
+}
+
 function renderBookingSummary() {
   $('#selected-start').textContent = shortDate(state.start);
   $('#selected-end').textContent = shortDate(state.end);
   $('#select-start').classList.toggle('is-selecting', state.selecting === 'start');
   $('#select-end').classList.toggle('is-selecting', state.selecting === 'end');
+  const guestCount = $('#guest-count');
+  if (guestCount) guestCount.textContent = `${state.guests}名`;
   const valid = hasRange();
   if (state.start) {
     const barText = valid ? `${compactDate(state.start)} — ${compactDate(state.end)}` : `${compactDate(state.start)} — 日付を選択`;
@@ -86,17 +104,34 @@ function renderBookingSummary() {
   const datedLink = $('#dated-booking');
   datedLink.href = reservationUrl({...state, attribution});
   datedLink.setAttribute('aria-disabled', String(!valid));
-  datedLink.textContent = valid ? `この日程の空室・料金を見る（${nightsBetween(state.start, state.end)}泊） ↗` : '日程を選択してください ↗';
-  $('#undated-booking').href = reservationUrl({cta: state.cta, attribution});
-  $('#calendar-status').textContent = valid && state.selecting !== 'start' ? `${displayDate(state.start)}〜${displayDate(state.end)}・${nightsBetween(state.start, state.end)}泊` : state.selecting === 'end' && state.start ? 'チェックアウト日を選択してください。' : 'チェックイン日を選択してください。';
+  datedLink.textContent = valid ? `この日程の空室・料金を見る（${nightsBetween(state.start, state.end)}泊・${state.guests}名） ↗` : '日程を選択してください ↗';
+  $('#undated-booking').href = reservationUrl({cta: state.cta, guests: state.guests, attribution});
+  const status = $('#calendar-status');
+  if (state.notice) status.textContent = state.notice;
+  else status.textContent = valid && state.selecting !== 'start' ? `${displayDate(state.start)}〜${displayDate(state.end)}・${nightsBetween(state.start, state.end)}泊・${state.guests}名` : state.selecting === 'end' && state.start ? 'チェックアウト日を選択してください。' : 'チェックイン日を選択してください。';
+  renderEstimate();
 }
 
 function selectDay(key) {
   if (key < todayKey) return;
-  if (state.selecting === 'start' || !state.start || key <= state.start) {
-    state.start = key; state.end = ''; state.selecting = 'end';
+  const asStart = state.selecting === 'start' || !state.start || key <= state.start;
+  if (asStart) {
+    if (unavailable[key]) {
+      state.notice = soldOutNotice(key, nearbyOpenDates(key, unavailable, {today: todayKey}));
+      renderCalendar(); renderBookingSummary();
+      $(`[data-date="${key}"]`)?.focus({preventScroll: true});
+      return;
+    }
+    state.start = key; state.end = ''; state.selecting = 'end'; state.notice = '';
   } else {
-    state.end = key; state.selecting = 'complete';
+    const blocked = blockedNights(state.start, key, unavailable);
+    if (blocked.length) {
+      state.notice = rangeBlockedNotice(state.start, blocked, nearbyOpenDates(blocked[0], unavailable, {today: todayKey}));
+      renderCalendar(); renderBookingSummary();
+      $(`[data-date="${key}"]`)?.focus({preventScroll: true});
+      return;
+    }
+    state.end = key; state.selecting = 'complete'; state.notice = '';
   }
   renderCalendar(); renderBookingSummary();
   $(`[data-date="${key}"]`)?.focus({preventScroll: true});
@@ -117,18 +152,22 @@ function renderCalendar() {
     const num = document.createElement('span');
     num.className = 'day-num'; num.textContent = date;
     button.append(num);
-    button.disabled = key < todayKey;
-    const priceLabel = button.disabled ? '' : perPersonLabel(key);
-    if (priceLabel) {
+    const past = key < todayKey;
+    const full = !past && !!unavailable[key];
+    button.disabled = past;
+    button.classList.toggle('is-full', full);
+    if (full) button.setAttribute('aria-disabled', 'true');
+    const priceLabel = past || full ? '' : villaNightLabel(perNight[key]);
+    if (full || priceLabel) {
       const price = document.createElement('small');
-      price.className = 'day-price'; price.textContent = priceLabel;
+      price.className = 'day-price'; price.textContent = full ? '満室' : priceLabel;
       button.append(price);
     }
     const selected = key === state.start || key === state.end;
     button.classList.toggle('is-selected', selected);
-    button.classList.toggle('in-range', !!state.start && !!state.end && key > state.start && key < state.end);
+    button.classList.toggle('in-range', !!state.start && !!state.end && key > state.start && key < state.end && !full);
     button.classList.toggle('is-today', key === todayKey);
-    button.setAttribute('aria-label', `${year}年${month + 1}月${date}日${key === state.start ? ' チェックイン日' : key === state.end ? ' チェックアウト日' : ''}`);
+    button.setAttribute('aria-label', `${year}年${month + 1}月${date}日${full ? ' 満室' : ''}${key === state.start ? ' チェックイン日' : key === state.end ? ' チェックアウト日' : ''}`);
     button.setAttribute('aria-pressed', String(selected));
     if (key === todayKey) button.setAttribute('aria-current', 'date');
     button.addEventListener('click', () => { if (state.selecting === 'complete') state.selecting = 'start'; selectDay(key); });
@@ -152,29 +191,49 @@ $$('[data-open-booking]').forEach(button => button.addEventListener('click', () 
 }));
 $('#previous-month').addEventListener('click', () => { if (viewMonth.getTime() > firstMonth) { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1); renderCalendar(); } });
 $('#next-month').addEventListener('click', () => { viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1); renderCalendar(); });
-$('#select-start').addEventListener('click', () => { state.selecting = 'start'; renderBookingSummary(); });
-$('#select-end').addEventListener('click', () => { state.selecting = state.start ? 'end' : 'start'; renderBookingSummary(); });
+$('#select-start').addEventListener('click', () => { state.selecting = 'start'; state.notice = ''; renderBookingSummary(); });
+$('#select-end').addEventListener('click', () => { state.selecting = state.start ? 'end' : 'start'; state.notice = ''; renderBookingSummary(); });
+$('#guest-dec')?.addEventListener('click', () => { state.guests = Math.max(MIN_GUESTS, state.guests - 1); renderBookingSummary(); });
+$('#guest-inc')?.addEventListener('click', () => { state.guests = Math.min(MAX_GUESTS, state.guests + 1); renderBookingSummary(); });
 $$('.booking-link').forEach(link => link.addEventListener('click', event => {
   if (link.getAttribute('aria-disabled') === 'true') { event.preventDefault(); return; }
   try { if (typeof window.fbq === 'function') window.fbq('track', 'InitiateCheckout'); } catch { /* Never block reservation navigation on optional analytics. */ }
 }));
 renderCalendar(); renderBookingSummary();
 
+function applyRates(data) {
+  const parsed = readNightRates(data);
+  if (!Object.keys(parsed.prices).length && !Object.keys(parsed.unavailable).length) return;
+  perNight = parsed.prices;
+  unavailable = parsed.unavailable;
+  if (state.start && unavailable[state.start]) {
+    state.notice = soldOutNotice(state.start, nearbyOpenDates(state.start, unavailable, {today: todayKey}));
+    state.start = ''; state.end = ''; state.selecting = 'start';
+  } else if (state.start && state.end) {
+    const blocked = blockedNights(state.start, state.end, unavailable);
+    if (blocked.length) {
+      state.notice = rangeBlockedNotice(state.start, blocked, nearbyOpenDates(blocked[0], unavailable, {today: todayKey}));
+      state.end = ''; state.selecting = 'end';
+    }
+  }
+  if (Object.keys(perNight).length) {
+    $('#calendar-price-note')?.removeAttribute('hidden');
+    const priceNum = $('#bar-price-num');
+    if (priceNum) {
+      const openPrices = Object.entries(perNight).filter(([date]) => !unavailable[date]).map(([, price]) => price);
+      const min = Math.min(...(openPrices.length ? openPrices : Object.values(perNight)));
+      priceNum.textContent = `¥${min.toLocaleString('ja-JP')}`;
+      const unit = $('#bar-price-unit');
+      if (unit) unit.textContent = '〜/棟・泊';
+    }
+  }
+  renderCalendar();
+  renderBookingSummary();
+}
+
 fetch(RATES_URL)
   .then(r => (r.ok ? r.json() : null))
-  .then(data => {
-    if (data && data.per_night && Object.keys(data.per_night).length) {
-      perNight = data.per_night;
-      $('#calendar-price-note')?.removeAttribute('hidden');
-      const priceNum = $('#bar-price-num');
-      if (priceNum) {
-        const min = Math.min(...Object.values(perNight));
-        const pp = Math.round(min / PRICE_DIVISOR / 100) * 100;
-        priceNum.textContent = `¥${pp.toLocaleString('ja-JP')}`;
-      }
-      renderCalendar();
-    }
-  })
+  .then(data => { if (data) applyRates(data); })
   .catch(() => { /* 価格が取れなくても予約動線は通常どおり */ });
 
 // 固定バー: FV(1画面目)では隠し、スクロールで表示 (heroが無いページでは常時表示)

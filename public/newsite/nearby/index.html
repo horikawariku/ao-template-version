@@ -27,7 +27,7 @@
  <div class="area-bottom"><a class="button-outline" href="/#nearby" data-keep-attribution>宿の紹介ページに戻る</a></div>
 </main>
   <aside class="booking-bar" aria-label="宿泊日を選択して空室を確認">
-    <div class="bar-price"><b id="bar-price-num">¥9,800</b><span class="bar-price-unit">〜/人</span><span class="bar-price-note">一日一組 ・ 一棟貸切</span></div>
+    <div class="bar-price"><b id="bar-price-num">¥9,800</b><span class="bar-price-unit" id="bar-price-unit">〜/人</span><span class="bar-price-note" id="bar-price-note">一日一組 ・ 一棟貸切</span></div>
     <button class="bar-book" data-open-booking data-cta="nearby-sticky"><small>BOOK NOW</small>予約</button>
   </aside>
   <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="booking-title">
@@ -36,11 +36,21 @@
     <div class="selected-dates"><button id="select-start"><span>CHECK IN</span><strong id="selected-start">日付を選択</strong></button><span class="date-divider" aria-hidden="true">→</span><button id="select-end"><span>CHECK OUT</span><strong id="selected-end">日付を選択</strong></button></div>
     <div class="calendar-heading"><button class="calendar-nav" id="previous-month" aria-label="前の月">←</button><h3 id="calendar-month" aria-live="polite"></h3><button class="calendar-nav" id="next-month" aria-label="次の月">→</button></div>
     <div class="calendar-week" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div><div class="calendar-grid" id="calendar-grid" role="group" aria-labelledby="calendar-month"></div>
-    <p class="calendar-price-note" id="calendar-price-note" hidden>料金は1名あたり・最大10名でご利用時の1泊最低料金の目安です。</p>
+    <p class="calendar-price-note" id="calendar-price-note" hidden>表示は一棟・1泊の料金です（5名まで）。</p>
+    <div class="guest-row">
+      <span class="guest-label" id="guest-label">人数</span>
+      <div class="guest-stepper" role="group" aria-labelledby="guest-label">
+        <button type="button" id="guest-dec" aria-label="人数を減らす">−</button>
+        <strong id="guest-count">2名</strong>
+        <button type="button" id="guest-inc" aria-label="人数を増やす">＋</button>
+      </div>
+    </div>
+    <p class="extra-guest-note">基本料金は5名までです。6名以降は1名につき1泊5,500円が加わります。</p>
+    <p class="stay-estimate" id="stay-estimate" hidden></p>
     <p id="calendar-status" class="calendar-status" aria-live="polite">チェックイン日を選択してください。</p>
     <a class="dark-button booking-link" id="dated-booking" href="https://redirect-tracker-eta.vercel.app/api/redirect?p=ao&amp;s=direct&amp;cta=sticky" aria-disabled="true">日程を選択してください <span aria-hidden="true">↗</span></a>
     <a class="undated-link booking-link" id="undated-booking" href="https://redirect-tracker-eta.vercel.app/api/redirect?p=ao&amp;s=direct&amp;cta=sticky">日付を決めずに空室を見る <span aria-hidden="true">↗</span></a>
-    <p class="booking-note">人数の選択・空室状況・宿泊料金は、次の予約画面でご確認ください。</p>
+    <p class="booking-note">空室の最終確認と宿泊料金の確定は、次の予約画面でご確認ください。</p>
   </dialog>
 <noscript><div class="noscript-booking"><a href="https://redirect-tracker-eta.vercel.app/api/redirect?p=ao&amp;s=direct&amp;cta=gallery-noscript">予約画面で空室・料金を確認する</a></div></noscript>
 </body>
