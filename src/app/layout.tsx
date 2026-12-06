@@ -41,6 +41,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
     return (
         <html lang="ja">
+            <head>
+                <script async src="https://www.googletagmanager.com/gtag/js?id=G-21WD5RYR4M" />
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-21WD5RYR4M');`,
+                    }}
+                />
+            </head>
             <body
                 className={`${inter.variable} ${notoSerifJp.variable} ${notoSansJp.variable} antialiased bg-bg text-ink-soft`}
                 style={{ fontFamily: "var(--font-noto-sans-jp), sans-serif" }}

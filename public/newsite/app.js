@@ -199,6 +199,16 @@ $$('.booking-link').forEach(link => link.addEventListener('click', event => {
   if (link.getAttribute('aria-disabled') === 'true') { event.preventDefault(); return; }
   try { if (typeof window.fbq === 'function') window.fbq('track', 'InitiateCheckout'); } catch { /* Never block reservation navigation on optional analytics. */ }
 }));
+// href は redirect-tracker で、302 の先が kyotoya.airhost.co。拡張計測の外部クリックは
+// 中間ドメインしか残さないので、遷移は止めずに予約クリックだけ GA4 へ送る。
+$$('.booking-link').forEach(link => link.addEventListener('click', () => {
+  if (link.getAttribute('aria-disabled') === 'true') return;
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'reserve_click', { link_url: link.href });
+    }
+  } catch { /* Never block reservation navigation on optional analytics. */ }
+}));
 renderCalendar(); renderBookingSummary();
 
 function applyRates(data) {
