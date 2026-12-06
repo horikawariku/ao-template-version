@@ -207,3 +207,31 @@ summary{font-weight:600}
  .reviews-dialog-body{padding:4px 16px 36px}
  .reviews-dialog h2{font-size:16px}
 }
+
+/* Floor plans, placed with the stay information. Drawings are the old site SVGs. */
+.floor-plans{max-width:768px;margin:56px auto 0;text-align:left}
+.floor-plans h3{font-family:var(--sans);font-size:20px;font-weight:300;line-height:1.5;letter-spacing:.08em;text-transform:none}
+.floor-plans-note{margin-top:8px;font-size:13px;line-height:1.8;color:var(--muted)}
+.floor-plan-list{display:grid;gap:20px;margin-top:24px}
+.floor-plan{display:block;width:100%;padding:16px;border:1px solid var(--line);background:#fff;text-align:left}
+.floor-plan:hover{border-color:#9b755e}
+.floor-plan-label{display:block;font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:.16em;line-height:1.5}
+.floor-plan img{width:100%;height:auto;margin-top:12px;object-fit:contain}
+.floor-plan-zoom{display:block;margin-top:12px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.floor-dialog{width:min(1120px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;background:#fff;padding:0 0 24px}
+.floor-dialog .dialog-top{position:sticky;top:0;z-index:2;padding:8px 16px 8px 24px;background:#fff;border-bottom:1px solid var(--line)}
+.floor-dialog h2{font-family:var(--sans);font-size:16px;font-weight:500;letter-spacing:.08em;line-height:1.5;text-transform:none}
+.floor-dialog figure{margin:0;padding:16px 20px 0}
+.floor-dialog img{width:100%;height:auto;object-fit:contain}
+.floor-dialog-hint{display:none;margin-top:12px;font-size:12px;line-height:1.7;color:var(--muted);text-align:center}
+@media(max-width:767px){
+ .floor-plans{margin-top:40px}
+ .floor-plans h3{font-size:18px}
+ .floor-plans-note,.floor-plan-zoom{font-size:12px}
+ .floor-plan{padding:12px}
+ .floor-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+ .floor-dialog .dialog-top{padding:6px 8px 6px 16px}
+ .floor-dialog figure{padding:12px 12px 0}
+ .floor-dialog img{width:880px;max-width:none}
+ .floor-dialog-hint{display:block}
+}

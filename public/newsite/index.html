@@ -116,6 +116,22 @@
    <h2>STAY INFORMATION</h2><p class="information-subtitle">客室・設備・アメニティ</p>
    <div class="stay-facts"><div><b>10</b><span>最大宿泊人数</span></div><div><b>200<small>㎡</small></b><span>一棟貸切</span></div><div><b>2</b><span>寝室</span></div></div>
    <dl class="room-specs"><div><dt>チェックイン</dt><dd>15:00〜20:00（セルフチェックイン）</dd></div><div><dt>チェックアウト</dt><dd>10:00まで</dd></div><div><dt>寝具</dt><dd>洋室：セミダブルベッド7台<br>和室：布団3組</dd></div><div><dt>駐車場</dt><dd>敷地内無料・複数台でのご利用可</dd></div></dl><div class="amenities"><h3>設備・アメニティ</h3><dl><div><dt>サウナ・水風呂</dt><dd>最高110℃・最大8人のTV付き貸切サウナ。Netflix・YouTube・Amazon Prime視聴可、大音量OK、セルフロウリュ可。専用水風呂、インフィニティチェア5台。</dd></div><div><dt>リビング</dt><dd>75型テレビ、HDMI接続、Netflix・YouTube、Wi-Fi。</dd></div><div><dt>キッチン</dt><dd>冷蔵庫、電子レンジ、卓上IH2台、調理道具、食器・カトラリー一式。</dd></div><div><dt>バス・洗面</dt><dd>バスタオル、フェイスタオル、歯ブラシ、ドライヤー、シャンプー、ボディソープ。</dd></div><div><dt>BBQ</dt><dd>コンロ利用は2,200円（税込）。ご予約時にお申し付けください。食材・調味料・炭はお持ちください。</dd></div></dl><p class="amenity-note">塩・胡椒・油などの消耗品はご持参ください。</p></div>
+   <div class="floor-plans">
+    <h3>間取り</h3>
+    <p class="floor-plans-note">図をタップすると拡大できます。</p>
+    <div class="floor-plan-list">
+     <button type="button" class="floor-plan" data-open-floor data-floor-label="2階" aria-haspopup="dialog" aria-controls="floor-dialog" aria-label="2階の間取り図を拡大。ベッドが並ぶ寝室と、もう一つの寝室の配置。">
+      <span class="floor-plan-label">2階</span>
+      <img src="assets/floor-plan-2f.svg" alt="サウナヴィラ碧の2階間取り図。ベッドが並ぶ寝室と、もう一つの寝室の配置。" width="2000" height="871" loading="lazy">
+      <span class="floor-plan-zoom">タップで拡大</span>
+     </button>
+     <button type="button" class="floor-plan" data-open-floor data-floor-label="1階" aria-haspopup="dialog" aria-controls="floor-dialog" aria-label="1階の間取り図を拡大。ダイニング、キッチン、玄関、浴室、トイレ、シャワー、水風呂、サウナ、外気浴の配置。">
+      <span class="floor-plan-label">1階</span>
+      <img src="assets/floor-plan-1f.svg" alt="サウナヴィラ碧の1階間取り図。ダイニング、キッチン、玄関、浴室、トイレ、シャワー、水風呂、サウナ、外気浴の配置。" width="2000" height="892" loading="lazy">
+      <span class="floor-plan-zoom">タップで拡大</span>
+     </button>
+    </div>
+   </div>
   </div>
  </section>
  <section class="reviews-section" id="reviews" aria-labelledby="reviews-title">
@@ -202,6 +218,14 @@
   <dialog class="reviews-dialog" id="reviews-dialog" aria-labelledby="reviews-dialog-title">
     <div class="reviews-dialog-top"><h2 id="reviews-dialog-title">ご宿泊者の声</h2><button class="close-button" data-close-dialog aria-label="口コミを閉じる" autofocus>×</button></div>
     <div class="reviews-dialog-body" id="reviews-dialog-body"></div>
+  </dialog>
+
+  <dialog class="floor-dialog" id="floor-dialog" aria-labelledby="floor-dialog-title">
+    <div class="dialog-top"><h2 id="floor-dialog-title">間取り</h2><button class="close-button" data-close-dialog aria-label="間取り図を閉じる">×</button></div>
+    <figure>
+     <img id="floor-dialog-image" alt="" width="2000" height="892">
+     <figcaption class="floor-dialog-hint">横にスクロールして全体を見られます。</figcaption>
+    </figure>
   </dialog>
 
   <dialog class="gallery-dialog" id="gallery-dialog" aria-labelledby="gallery-caption"><div class="lightbox-top"><span id="gallery-counter"></span><button class="close-button" data-close-dialog aria-label="写真を閉じる">×</button></div><figure><img id="gallery-large" alt=""><figcaption id="gallery-caption"></figcaption></figure><div class="lightbox-controls"><button id="gallery-prev" aria-label="前の写真">←</button><button id="gallery-next" aria-label="次の写真">→</button></div></dialog>

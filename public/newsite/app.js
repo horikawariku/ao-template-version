@@ -64,6 +64,18 @@ $$('[data-open-sauna]').forEach(button => button.addEventListener('click', () =>
   openDialog(dialog);
   dialog.scrollTop = 0;
 }));
+const floorDialog = $('#floor-dialog');
+if (floorDialog) {
+  $$('[data-open-floor]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = $('#floor-dialog-image');
+    image.src = source.currentSrc || source.src;
+    image.alt = source.alt;
+    $('#floor-dialog-title').textContent = `${button.dataset.floorLabel}の間取り`;
+    openDialog(floorDialog);
+    floorDialog.scrollTop = 0;
+  }));
+}
 $$('.menu-nav a').forEach(link => link.addEventListener('click', () => closeDialog($('#menu-dialog'))));
 
 const shortDate = key => { if (!key) return '日付を選択'; const [year, month, date] = key.split('-').map(Number); return `${month}月${date}日`; };
