@@ -32,6 +32,17 @@ export function BookingLink({ baseUrl, children, onClick, ...rest }: Props) {
         } catch {
             /* ignore */
         }
+        // 予約リンクは redirect-tracker 経由。拡張計測では Airhost 着地が残らないため、遷移は止めない。
+        try {
+            const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+            if (gtag) {
+                gtag("event", "reserve_click", {
+                    link_url: e.currentTarget.href,
+                });
+            }
+        } catch {
+            /* ignore */
+        }
         onClick?.(e);
     };
 
