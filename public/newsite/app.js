@@ -315,3 +315,46 @@ $('#gallery-large').addEventListener('pointerup', event => {
 });
 $('#gallery-large').addEventListener('pointercancel', () => { swipeStart = null; });
 }
+
+// 口コミは予約動線と分けて読む。失敗しても予約はそのまま動く。
+function bindReviewFolds(root) {
+  root.querySelectorAll('.review-more').forEach(button => {
+    const text = button.previousElementSibling;
+    if (!text || text.scrollHeight <= text.clientHeight + 1) {
+      text?.classList.remove('is-clamped');
+      button.remove();
+      return;
+    }
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') === 'true';
+      text.classList.toggle('is-clamped', open);
+      button.setAttribute('aria-expanded', String(!open));
+      button.textContent = open ? '続きを読む' : '閉じる';
+    });
+  });
+}
+
+async function mountReviews() {
+  const mount = $('#reviews-mount');
+  const dialogBody = $('#reviews-dialog-body');
+  if (!mount || !dialogBody) return;
+  try {
+    const { renderPreview, renderDialog } = await import('./reviews-ui.mjs');
+    const res = await fetch(new URL('reviews.json', import.meta.url));
+    if (!res.ok) return;
+    const data = await res.json();
+    mount.innerHTML = renderPreview(data);
+    dialogBody.innerHTML = renderDialog(data);
+    const title = $('#reviews-dialog-title');
+    if (title) title.textContent = `ご宿泊者の声（${data.review_count}）`;
+    const measure = () => bindReviewFolds(mount);
+    if (document.fonts?.ready) document.fonts.ready.then(measure);
+    else measure();
+    $('#reviews-open')?.addEventListener('click', () => {
+      const dialog = $('#reviews-dialog');
+      openDialog(dialog);
+      dialog.scrollTop = 0;
+    });
+  } catch { /* 口コミが読めなくても、予約など他の機能は動かす。 */ }
+}
+mountReviews();
