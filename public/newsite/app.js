@@ -64,18 +64,69 @@ $$('[data-open-sauna]').forEach(button => button.addEventListener('click', () =>
   openDialog(dialog);
   dialog.scrollTop = 0;
 }));
-const floorDialog = $('#floor-dialog');
-if (floorDialog) {
-  $$('[data-open-floor]').forEach(button => button.addEventListener('click', () => {
-    const source = button.querySelector('img');
-    const image = $('#floor-dialog-image');
-    image.src = source.currentSrc || source.src;
-    image.alt = source.alt;
-    $('#floor-dialog-title').textContent = `${button.dataset.floorLabel}の間取り`;
-    openDialog(floorDialog);
-    floorDialog.scrollTop = 0;
-  }));
+const FLOOR_SPOTS = {
+  'left-top': { floor: '1f', name: 'ダイニング', desc: '10名以上着席可能なダイニングテーブルと75型の大型テレビを設置', photos: ['assets/floor/home_tjh_floor_left-top01.jpg', 'assets/floor/home_tjh_floor_left-top02.jpg'] },
+  'left-middle': { floor: '1f', name: '畳の大広間', desc: '大勢で囲める畳の大広間', photos: ['assets/floor/home_tjh_floor_left-middle01.jpg', 'assets/floor/home_tjh_floor_left-middle02.jpg'] },
+  'left-bottom': { floor: '1f', name: '廊下', desc: '廊下の向こうには開放的な自然と採光', photos: ['assets/floor/home_tjh_floor_left-bottom01.jpg', 'assets/floor/home_tjh_floor_left-bottom02.jpg'] },
+  bathroom: { floor: '1f', name: 'バスルーム', desc: 'サウナだけでなく通常のバスルームもございます', photos: ['assets/floor/home_tjh_floor_bathroom01.jpg', 'assets/floor/home_tjh_floor_bathroom02.jpg'] },
+  kitchen: { floor: '1f', name: 'キッチン', desc: 'お弁当やカップ麺、トースト、インスタントコーヒーも可能', photos: ['assets/floor/home_tjh_floor_kitchen01.jpg', 'assets/floor/home_tjh_floor_kitchen02.jpg'] },
+  'right-top': { floor: '1f', name: '脱衣所', desc: 'サウナ前に脱衣所もございます。ドライヤーもご用意', photos: ['assets/floor/home_tjh_floor_right-top01.jpg', 'assets/floor/home_tjh_floor_right-top02.jpg'] },
+  sauna: { floor: '1f', name: 'サウナ', desc: 'もはや説明不要のサウナ室。映像・音楽と温度調節、セルフロウリュで', photos: ['assets/floor/home_tjh_floor_sauna01.jpg', 'assets/floor/home_tjh_floor_sauna02.jpg'] },
+  totonoi: { floor: '1f', name: 'シャワー・水風呂', desc: 'すぐに浴びれるシャワー。キンキンの水風呂。5台のインフィニティチェア', photos: ['assets/floor/home_tjh_floor_totonoi01.jpg', 'assets/floor/home_tjh_floor_totonoi02.jpg'] },
+  wc: { floor: '1f', name: 'トイレ', desc: '落ち着いた内装のトイレ2台。ウォシュレット付き。', photos: ['assets/floor/home_tjh_floor_wc01.jpg', 'assets/floor/home_tjh_floor_wc02.jpg'] },
+  'bedroom-left-top': { floor: '2f', name: '寝室', desc: '各ベッドにはライトスタンドとミニテーブルも', photos: ['assets/floor/home_tjh_floor_bedroom-left-top01.jpg', 'assets/floor/home_tjh_floor_bedroom-left-top02.jpg'] },
+  'bedroom-left-bottom': { floor: '2f', name: 'ベッドのある寝室', desc: '見晴らしの良い窓際に配置された、5台のベッド（全7台）', photos: ['assets/floor/home_tjh_floor_bedroom-left-bottom01.jpg', 'assets/floor/home_tjh_floor_bedroom-left-bottom02.jpg'] },
+  'bedroom-right': { floor: '2f', name: '和室', desc: 'せっかくの古民家だから、畳に近いお布団でも（最大3組）', photos: ['assets/floor/home_tjh_floor_bedroom-right01.jpg', 'assets/floor/home_tjh_floor_bedroom-right02.jpg'] },
+};
+
+function showFloorSpot(id) {
+  const spot = FLOOR_SPOTS[id];
+  if (!spot) return;
+  $$('.c-floorBtn').forEach(area => {
+    const on = area.getAttribute('data-area') === id;
+    area.classList.toggle('is-active', on);
+    area.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $$('[data-floor-photos]').forEach(panel => {
+    if (panel.dataset.floorPhotos !== spot.floor) {
+      panel.hidden = true;
+      return;
+    }
+    panel.querySelector('.floor-photos-title').textContent = spot.name;
+    const images = panel.querySelectorAll('img');
+    images[0].src = spot.photos[0];
+    images[0].alt = `${spot.name}。${spot.desc}`;
+    images[1].src = spot.photos[1];
+    images[1].alt = `${spot.name}の別の写真。${spot.desc}`;
+    panel.querySelector('.floor-photos-desc').textContent = spot.desc;
+    panel.hidden = false;
+    panel.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+  });
 }
+
+$$('[data-floor-map]').forEach(host => {
+  const img = host.querySelector('img');
+  if (!img) return;
+  fetch(img.getAttribute('src')).then(response => {
+    if (!response.ok) throw new Error('floor map');
+    return response.text();
+  }).then(markup => {
+    host.innerHTML = markup;
+    host.querySelectorAll('.c-floorBtn').forEach(area => {
+      const id = area.getAttribute('data-area');
+      if (!FLOOR_SPOTS[id]) return;
+      area.setAttribute('aria-pressed', 'false');
+      const choose = () => showFloorSpot(id);
+      area.addEventListener('click', choose);
+      area.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          choose();
+        }
+      });
+    });
+  }).catch(() => { /* 図の読み込みに失敗したときは、静的な間取り図を残す。 */ });
+});
 $$('.menu-nav a').forEach(link => link.addEventListener('click', () => closeDialog($('#menu-dialog'))));
 
 const shortDate = key => { if (!key) return '日付を選択'; const [year, month, date] = key.split('-').map(Number); return `${month}月${date}日`; };
