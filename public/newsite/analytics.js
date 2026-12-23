@@ -320,7 +320,7 @@ function installVercelGuard() {
 function loadClarity() {
   const fromMeta = document.querySelector('meta[name="ao-clarity-id"]')?.content?.trim() || '';
   const projectId = fromMeta || CLARITY_PROJECT_ID;
-  if (!projectId || gate.test || gate.automated) return;
+  if (!projectId || !gate.production || gate.test || gate.automated) return;
   if (window.clarity) return;
   window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
   const script = document.createElement('script');

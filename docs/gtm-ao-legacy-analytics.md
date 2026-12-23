@@ -12,7 +12,7 @@
 
 GA4 測定 ID は現行サイトと同じ `G-21WD5RYR4M` です。ページビューは既存 GTM に任せ、このタグは `send_page_view: false` でカスタムイベントだけ送ります。
 
-`s=test` の URL、自動操作ブラウザでは送りません。
+`s=test` の URL、自動操作ブラウザでは送りません。Microsoft Clarity も同じ条件で、プロジェクト ID `zxbqh8ltm1` を読み込みます。
 
 ## イベント定義
 
@@ -34,7 +34,7 @@ GA4 測定 ID は現行サイトと同じ `G-21WD5RYR4M` です。ページビ�
 
 共通パラメータ: `site_version`, `page_path`, `page_title`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `link_in_bio`（`utm_content=link_in_bio` なら `1`）, `visitor_id`（Cookie `_rt_site_vid` があるとき）。
 
-旧サイトの HTML には、現状 `site-tracker-js` が入っていません。そのため `_rt_site_vid` が無い訪問では `visitor_id` は付きません。Cookie がある訪問だけ後から予約クリックと突き合わせられます。
+旧サイトは GTM-WGTKFTTX から `https://redirect-tracker-eta.vercel.app/api/site-tracker-js` を読み込んでいます。`visitor_id` は Cookie `_rt_site_vid` があるときに付きます。この控えは GTM を変更しません。
 
 ## 貼り付け用スクリプト
 
@@ -48,6 +48,14 @@ GA4 測定 ID は現行サイトと同じ `G-21WD5RYR4M` です。ページビ�
   if (/HeadlessChrome|Playwright|puppeteer|PhantomJS|Chrome-Lighthouse/i.test(navigator.userAgent || '')) return;
   if (window.__aoLegacyAnalytics) return;
   window.__aoLegacyAnalytics = true;
+
+  if (!window.clarity) {
+    window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    var clarityScript = document.createElement('script');
+    clarityScript.async = true;
+    clarityScript.src = 'https://www.clarity.ms/tag/zxbqh8ltm1';
+    document.head.appendChild(clarityScript);
+  }
 
   var GA_ID = 'G-21WD5RYR4M';
   var SITE_VERSION = 'ao-legacy-wp';

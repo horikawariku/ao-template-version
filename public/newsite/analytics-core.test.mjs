@@ -98,8 +98,8 @@ test('独自トラッカーの visitor_id を Cookie から読む', () => {
   assert.equal(event.params.visitor_id, 'abc-123');
 });
 
-test('Clarity のプロジェクトIDは空のまま', () => {
-  assert.equal(CLARITY_PROJECT_ID, '');
+test('Clarity のプロジェクトIDは碧用', () => {
+  assert.equal(CLARITY_PROJECT_ID, 'zxbqh8ltm1');
 });
 
 test('スクロール到達率とマイルストーン', () => {

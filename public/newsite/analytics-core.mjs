@@ -1,6 +1,6 @@
 export const GA_MEASUREMENT_ID = 'G-21WD5RYR4M';
 export const SITE_VERSION = 'ao-newsite';
-export const CLARITY_PROJECT_ID = '';
+export const CLARITY_PROJECT_ID = 'zxbqh8ltm1';
 export const RT_VISITOR_COOKIE = '_rt_site_vid';
 export const PRODUCTION_HOSTS = [
   'saunavilla-ao.vercel.app',

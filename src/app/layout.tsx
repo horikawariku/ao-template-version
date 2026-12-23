@@ -71,7 +71,7 @@ gtag('config', 'G-21WD5RYR4M');`,
                     }}
                 />
                 <meta name="ao-site-version" content="ao-legacy" />
-                <meta name="ao-clarity-id" content="" />
+                <meta name="ao-clarity-id" content="zxbqh8ltm1" />
                 <script defer src="/_vercel/insights/script.js" />
             </head>
             <body
