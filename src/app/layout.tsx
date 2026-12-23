@@ -42,6 +42,25 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     return (
         <html lang="ja">
             <head>
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `(function () {
+  try {
+    var host = location.hostname;
+    var production = host === 'saunavilla-ao.vercel.app' || host === 'saunavilla-ao-horikawarikus-projects.vercel.app';
+    var test = new URLSearchParams(location.search).get('s') === 'test';
+    var automated = !!navigator.webdriver || /HeadlessChrome|Playwright|puppeteer|PhantomJS|Chrome-Lighthouse/i.test(navigator.userAgent || '');
+    var send = production && !test && !automated;
+    window.__aoAnalyticsGate = { production: production, test: test, automated: automated, send: send };
+    if (!send) window['ga-disable-G-21WD5RYR4M'] = true;
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va('beforeSend', function (event) { return send ? event : null; });
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    window.si('beforeSend', function (event) { return send ? event : null; });
+  } catch (e) {}
+})();`,
+                    }}
+                />
                 <script async src="https://www.googletagmanager.com/gtag/js?id=G-21WD5RYR4M" />
                 <script
                     dangerouslySetInnerHTML={{
@@ -51,6 +70,9 @@ gtag('js', new Date());
 gtag('config', 'G-21WD5RYR4M');`,
                     }}
                 />
+                <meta name="ao-site-version" content="ao-legacy" />
+                <meta name="ao-clarity-id" content="" />
+                <script defer src="/_vercel/insights/script.js" />
             </head>
             <body
                 className={`${inter.variable} ${notoSerifJp.variable} ${notoSansJp.variable} antialiased bg-bg text-ink-soft`}
@@ -71,6 +93,13 @@ gtag('config', 'G-21WD5RYR4M');`,
                     src={`${siteContent.tracker.origin}/api/site-tracker-js`}
                     strategy="afterInteractive"
                 />
+                <Script src="/analytics.js" type="module" strategy="afterInteractive" />
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };`,
+                    }}
+                />
+                <script defer src="/_vercel/speed-insights/script.js" />
             </body>
         </html>
     );

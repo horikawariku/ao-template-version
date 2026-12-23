@@ -17,7 +17,7 @@ const NEW_DESIGN_ENABLED = true;
 // 新サイトが持つルート (ディレクトリは index.html に解決)
 const PAGES = new Set(["/", "/gallery", "/gallery/", "/nearby", "/nearby/"]);
 // 新サイトのルート直下ファイル
-const ROOT_FILES = new Set(["/styles.css", "/booking.css", "/app.js", "/booking-core.mjs", "/reviews-ui.mjs", "/reviews.json"]);
+const ROOT_FILES = new Set(["/styles.css", "/booking.css", "/app.js", "/booking-core.mjs", "/reviews-ui.mjs", "/reviews.json", "/analytics.js", "/analytics-core.mjs"]);
 // 新サイトのサブディレクトリ (css・画像等)
 const PREFIXES = ["/assets/", "/gallery/", "/nearby/"];
 
