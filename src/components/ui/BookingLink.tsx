@@ -36,8 +36,12 @@ export function BookingLink({ baseUrl, children, onClick, ...rest }: Props) {
         try {
             const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
             if (gtag) {
+                const visitor = document.cookie.split("; ").find((value) => value.startsWith("_rt_site_vid="));
+                const visitorId = visitor ? decodeURIComponent(visitor.slice("_rt_site_vid=".length)) : "";
                 gtag("event", "reserve_click", {
                     link_url: e.currentTarget.href,
+                    site_version: "ao-legacy",
+                    ...(visitorId ? { visitor_id: visitorId } : {}),
                 });
             }
         } catch {

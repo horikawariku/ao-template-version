@@ -268,7 +268,11 @@ $$('.booking-link').forEach(link => link.addEventListener('click', () => {
   if (link.getAttribute('aria-disabled') === 'true') return;
   try {
     if (typeof window.gtag === 'function') {
-      window.gtag('event', 'reserve_click', { link_url: link.href });
+      const visitor = document.cookie.split('; ').find(value => value.startsWith('_rt_site_vid='));
+      const visitorId = visitor ? decodeURIComponent(visitor.slice('_rt_site_vid='.length)) : '';
+      const payload = { link_url: link.href, site_version: 'ao-newsite' };
+      if (visitorId) payload.visitor_id = visitorId;
+      window.gtag('event', 'reserve_click', payload);
     }
   } catch { /* Never block reservation navigation on optional analytics. */ }
 }));
